@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Arabala Infrastructure — Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A1628;
+    --bg-2:#0d1b31;
+    --panel:#0f2038;
+    --panel-2:#122748;
+    --gold:#C9A84C;
+    --gold-2:#e6c877;
+    --gold-dim:rgba(201,168,76,.35);
+    --gold-line:rgba(201,168,76,.55);
+    --steel:#1e2d44;
+    --steel-2:#26374f;
+    --red:#c0392b;
+    --red-2:#e04c3b;
+    --amber:#e0a020;
+    --fg:#e8ecf3;
+    --fg-dim:#a9b4c6;
+    --fg-mute:#6f7d94;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -100px, rgba(201,168,76,.06), transparent 60%),
+      radial-gradient(900px 500px at 100% 100%, rgba(201,168,76,.03), transparent 60%),
+      var(--bg);
+    min-height:100vh;
+    padding:32px 24px 48px;
+  }
+  .board{
+    max-width:1360px;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
+
+  /* TITLE */
+  header.title{
+    text-align:center;
+    padding:8px 0 4px;
+  }
+  header.title .eyebrow{
+    color:var(--fg-mute);
+    letter-spacing:.32em;
+    font-size:11px;
+    font-weight:500;
+    text-transform:uppercase;
+  }
+  header.title h1{
+    margin:8px 0 0;
+    color:var(--gold);
+    font-size:clamp(28px, 4vw, 44px);
+    font-weight:800;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+  }
+  header.title .rule{
+    height:2px;
+    width:120px;
+    margin:14px auto 0;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+
+  /* LAYER SHELL */
+  .layer{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .layer-tag{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:var(--fg-mute);
+    font-size:10px;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    font-weight:600;
+  }
+  .layer-tag .num{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:22px;height:22px;
+    border-radius:50%;
+    border:1px solid var(--gold-line);
+    color:var(--gold);
+    font-size:10px;
+    letter-spacing:0;
+    background:rgba(201,168,76,.06);
+  }
+  .layer-tag .name{color:var(--gold-2)}
+  .layer-tag .desc{color:var(--fg-mute);font-weight:500;letter-spacing:.16em}
+
+  /* GENERIC BOX */
+  .box{
+    background:var(--panel);
+    border:1px solid var(--gold-line);
+    border-radius:14px;
+    padding:20px 22px;
+    position:relative;
+    box-shadow:0 1px 0 rgba(255,255,255,.02) inset, 0 8px 24px rgba(0,0,0,.25);
+  }
+  .box.filled{
+    background:linear-gradient(180deg, rgba(201,168,76,.14), rgba(201,168,76,.06));
+    border-color:var(--gold);
+  }
+  .box .h{
+    display:flex;align-items:center;gap:10px;
+    color:var(--gold);
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+  }
+  .box .sub{
+    margin-top:8px;
+    color:var(--fg-dim);
+    font-size:13px;
+    line-height:1.5;
+  }
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:3px 9px;
+    border-radius:999px;
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-weight:600;
+    border:1px solid var(--gold-line);
+    color:var(--gold-2);
+    background:rgba(201,168,76,.06);
+  }
+  .chip.dim{color:var(--fg-mute);border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.02)}
+  .chip.red{color:#ffd3cd;border-color:rgba(224,76,59,.55);background:rgba(224,76,59,.12)}
+  .chip.amber{color:#ffe1a8;border-color:rgba(224,160,32,.55);background:rgba(224,160,32,.12)}
+
+  /* LAYER 1 — Leadership */
+  .leadership{
+    display:grid;
+    grid-template-columns:1fr;
+    justify-items:center;
+  }
+  .leadership .box{
+    min-width:min(560px,100%);
+    text-align:center;
+  }
+  .leadership .row{
+    display:flex;justify-content:center;align-items:stretch;gap:22px;flex-wrap:wrap;
+  }
+  .person{
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:12px 20px;
+    border-radius:12px;
+    background:rgba(10,22,40,.55);
+    border:1px solid var(--gold-line);
+    min-width:180px;
+  }
+  .person .avatar{
+    width:44px;height:44px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,var(--gold),#8f7a37);
+    color:#0A1628;font-weight:800;font-size:16px;letter-spacing:.05em;
+  }
+  .person .name{color:var(--gold);font-weight:700;letter-spacing:.08em;font-size:14px}
+  .person .role{color:var(--fg-dim);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase}
+  .link-bar{
+    align-self:center;
+    width:2px;height:24px;background:var(--gold-line);
+  }
+
+  /* LAYER 2 — Pillars */
+  .pillars{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:22px;
+  }
+  .pillar .h .badge{
+    margin-left:auto;
+    font-size:10px;
+    letter-spacing:.2em;
+    color:var(--gold-2);
+    border:1px solid var(--gold-line);
+    padding:2px 8px;
+    border-radius:999px;
+    background:rgba(201,168,76,.06);
+  }
+  .pillar ul{
+    margin:14px 0 0;
+    padding:0;
+    list-style:none;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .pillar li{
+    display:flex;gap:10px;align-items:flex-start;
+    color:var(--fg-dim);
+    font-size:13px;
+  }
+  .pillar li::before{
+    content:"";
+    width:6px;height:6px;border-radius:50%;
+    background:var(--gold);
+    margin-top:7px;
+    flex:0 0 auto;
+  }
+
+  /* LAYER 3 — Intelligence (dashed) */
+  .intel{
+    border-style:dashed;
+    border-color:var(--gold);
+    background:linear-gradient(180deg, rgba(201,168,76,.05), rgba(201,168,76,.02));
+  }
+  .intel-grid{
+    display:grid;
+    grid-template-columns:1.4fr 1fr;
+    gap:22px;
+    align-items:center;
+  }
+  .intel .flows{
+    display:flex;flex-wrap:wrap;gap:8px;
+  }
+  .warn-badge{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:10px 14px;
+    border-radius:10px;
+    background:rgba(224,76,59,.14);
+    border:1px solid rgba(224,76,59,.55);
+    color:#ffd8d1;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    justify-self:end;
+  }
+  .warn-badge.amber{
+    background:rgba(224,160,32,.14);
+    border-color:rgba(224,160,32,.55);
+    color:#ffe1a8;
+  }
+
+  /* LAYER 4 — Spine */
+  .spine{
+    background:linear-gradient(180deg,var(--steel-2),var(--steel));
+    border:1px solid rgba(201,168,76,.35);
+    border-radius:12px;
+    padding:16px 22px;
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .spine .rail{
+    flex:1 1 auto;
+    height:2px;
+    background:repeating-linear-gradient(90deg,var(--gold-line) 0 10px, transparent 10px 18px);
+    border-radius:2px;
+  }
+  .spine .label{
+    display:flex;align-items:center;gap:10px;
+    color:var(--gold);
+    font-weight:700;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:13px;
+  }
+  .spine .sub{color:var(--fg-dim);font-size:12px;letter-spacing:.08em;text-transform:none;font-weight:500}
+
+  /* LAYER 5 — Agents */
+  .agents-wrap{position:relative}
+  .agents-label{
+    text-align:center;
+    color:var(--gold-2);
+    font-size:11px;
+    letter-spacing:.32em;
+    text-transform:uppercase;
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .agents{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:22px;
+  }
+  .agent .h{display:flex;align-items:center;gap:10px}
+  .agent .icon{
+    width:36px;height:36px;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,var(--gold),#8f7a37);
+    color:#0A1628;font-weight:800;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .agent .role{
+    margin-top:2px;
+    color:var(--fg-mute);
+    font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;
+  }
+  .agent .desc{color:var(--fg-dim);font-size:12.5px;margin-top:10px;line-height:1.5}
+
+  /* LAYER 6 — Cloud + Model */
+  .l6{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:22px;
+  }
+  .region-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;
+  }
+  .region{
+    background:rgba(10,22,40,.55);
+    border:1px solid rgba(201,168,76,.28);
+    border-radius:10px;
+    padding:10px 12px;
+    text-align:center;
+  }
+  .region .code{color:var(--gold);font-weight:700;letter-spacing:.1em;font-size:13px}
+  .region .loc{color:var(--fg-mute);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;margin-top:2px}
+  .no-us{
+    margin-top:12px;
+    display:inline-flex;align-items:center;gap:8px;
+    color:#ffd8d1;
+    background:rgba(224,76,59,.10);
+    border:1px dashed rgba(224,76,59,.55);
+    padding:6px 10px;border-radius:999px;
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;
+  }
+  .model-rows{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .model-row{
+    display:grid;grid-template-columns:1.1fr auto 1fr;gap:10px;align-items:center;
+    background:rgba(10,22,40,.55);
+    border:1px solid rgba(201,168,76,.22);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+  .model-row .l{color:var(--gold);font-weight:700;font-size:12.5px;letter-spacing:.08em}
+  .model-row .r{color:var(--fg-dim);font-size:12.5px}
+  .model-row .arrow{color:var(--gold);font-weight:700}
+  .model-warn{
+    margin-top:8px;
+    display:flex;align-items:center;gap:8px;
+    color:#ffe1a8;
+    background:rgba(224,160,32,.10);
+    border:1px dashed rgba(224,160,32,.55);
+    padding:8px 12px;border-radius:10px;
+    font-size:12px;letter-spacing:.06em;
+  }
+
+  /* CONNECTOR */
+  .connector{
+    display:flex;flex-direction:column;align-items:center;gap:0;
+    color:var(--gold);
+    margin:-6px 0 -6px;
+  }
+  .connector .caption{
+    font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-2);
+    margin-bottom:2px;font-weight:600;
+  }
+  .connector .line{
+    width:2px;height:22px;background:var(--gold-line);
+  }
+  .connector .arrow{
+    width:0;height:0;
+    border-left:6px solid transparent;
+    border-right:6px solid transparent;
+    border-top:8px solid var(--gold);
+    margin-top:-1px;
+  }
+  .connector.up .arrow{
+    border-top:none;
+    border-bottom:8px solid var(--gold);
+  }
+
+  /* BOTTOM WARNING BAND */
+  .critical{
+    margin-top:6px;
+    background:linear-gradient(180deg, rgba(192,57,43,.22), rgba(192,57,43,.10));
+    border:1px solid rgba(224,76,59,.7);
+    border-radius:14px;
+    padding:18px 22px;
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+    box-shadow:0 0 0 1px rgba(224,76,59,.15), 0 10px 30px rgba(192,57,43,.15);
+  }
+  .critical .siren{
+    font-size:28px;line-height:1;
+  }
+  .critical .body{flex:1 1 320px;min-width:0}
+  .critical .title{
+    color:#ffd8d1;
+    font-weight:800;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    font-size:13px;
+  }
+  .critical .msg{
+    color:#fff;
+    font-weight:600;
+    font-size:14px;
+    margin-top:4px;
+    line-height:1.5;
+  }
+  .critical .msg em{
+    color:#ffd8d1;
+    font-style:normal;
+    font-weight:700;
+  }
+  .critical .tag{
+    color:#ffd8d1;
+    border:1px solid rgba(224,76,59,.7);
+    background:rgba(224,76,59,.12);
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;
+  }
+
+  /* LEGEND / FOOTER */
+  footer.legend{
+    margin-top:8px;
+    display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;
+    color:var(--fg-mute);
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  }
+  footer.legend .keys{display:flex;flex-wrap:wrap;gap:14px}
+  footer.legend .k{display:flex;align-items:center;gap:8px}
+  footer.legend .swatch{width:14px;height:10px;border-radius:2px;border:1px solid var(--gold-line)}
+  footer.legend .swatch.gold{background:var(--gold)}
+  footer.legend .swatch.navy{background:var(--panel)}
+  footer.legend .swatch.dashed{background:transparent;border-style:dashed;border-color:var(--gold)}
+  footer.legend .swatch.red{background:rgba(224,76,59,.5);border-color:rgba(224,76,59,.7)}
+
+  @media (max-width: 900px){
+    .pillars,.agents,.l6{grid-template-columns:1fr}
+    .intel-grid{grid-template-columns:1fr}
+    .warn-badge{justify-self:start}
+    .region-grid{grid-template-columns:repeat(2,1fr)}
+    .model-row{grid-template-columns:1fr auto 1fr}
+  }
+</style>
+</head>
+<body>
+<main class="board" role="main" aria-label="Arabala Infrastructure Architecture Diagram">
+
+  <header class="title">
+    <div class="eyebrow">Enterprise Architecture · Confidential · Board Review</div>
+    <h1>Arabala Infrastructure</h1>
+    <div class="rule" aria-hidden="true"></div>
+  </header>
+
+  <!-- LAYER 1 — Leadership -->
+  <section class="layer" aria-label="Layer 1 Leadership">
+    <div class="layer-tag"><span class="num">1</span><span class="name">Leadership</span><span class="desc">· Command & Advisory</span></div>
+    <div class="leadership">
+      <div class="box filled" style="width:100%;max-width:640px">
+        <div class="row">
+          <div class="person">
+            <div class="avatar" aria-hidden="true">H</div>
+            <div class="name">HAN</div>
+            <div class="role">Chief Executive Officer</div>
+          </div>
+          <div class="person">
+            <div class="avatar" aria-hidden="true">G</div>
+            <div class="name">GHO5T</div>
+            <div class="role">Advisor · AI</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="connector"><span class="caption">Direction</span><span class="line"></span><span class="arrow"></span></div>
+
+  <!-- LAYER 2 — Pillars -->
+  <section class="layer" aria-label="Layer 2 Pillars">
+    <div class="layer-tag"><span class="num">2</span><span class="name">Two Pillars</span><span class="desc">· Growth Engines</span></div>
+    <div class="pillars">
+      <div class="box pillar">
+        <div class="h">Sales Pillar <span class="badge">Horizontal Growth</span></div>
+        <ul>
+          <li>Finds clients across verticals</li>
+          <li>Quality filter — signal over volume</li>
+          <li>Owns pipeline, qualification, close</li>
+          <li>Feeds Delivery only vetted engagements</li>
+        </ul>
+      </div>
+      <div class="box pillar">
+        <div class="h">Delivery Pillar <span class="badge">Vertical Growth</span></div>
+        <ul>
+          <li>Deploys production systems</li>
+          <li>Integrates into client environment</li>
+          <li>Stays until it works — no throw-over-wall</li>
+          <li>Depth per account before breadth</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="connector"><span class="caption">Deployments · Telemetry</span><span class="line"></span><span class="arrow"></span></div>
+
+  <!-- LAYER 3 — Intelligence -->
+  <section class="layer" aria-label="Layer 3 Intelligence">
+    <div class="layer-tag"><span class="num">3</span><span class="name">Intelligence Layer</span><span class="desc">· Cross-Deployment Signal</span></div>
+    <div class="box intel">
+      <div class="intel-grid">
+        <div>
+          <div class="h" style="color:var(--gold)">Intelligence Layer</div>
+          <div class="sub">Aggregates operational telemetry from all Delivery deployments. Feeds pattern signal upward into Leadership and downward into agent tuning.</div>
+          <div class="flows" style="margin-top:12px">
+            <span class="chip">Deployment Data ↑</span>
+            <span class="chip">Client Outcomes</span>
+            <span class="chip">Model Feedback</span>
+            <span class="chip dim">Pattern Extraction</span>
+          </div>
+        </div>
+        <div class="warn-badge amber" role="status">⚠️ NO OWNER ASSIGNED</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="connector"><span class="caption">To Infra Spine</span><span class="line"></span><span class="arrow"></span></div>
+
+  <!-- LAYER 4 — Spine -->
+  <section class="layer" aria-label="Layer 4 Shared Infrastructure Spine">
+    <div class="layer-tag"><span class="num">4</span><span class="name">Shared Infrastructure Spine</span><span class="desc">· Backbone</span></div>
+    <div class="spine">
+      <div class="label">
+        <span style="width:10px;height:10px;border-radius:50%;background:var(--gold);display:inline-block;box-shadow:0 0 0 3px rgba(201,168,76,.18)"></span>
+        Eric · Interim CTO
+      </div>
+      <div class="rail" aria-hidden="true"></div>
+      <span class="chip amber">Human CTO Hire In Progress</span>
+      <div class="rail" aria-hidden="true"></div>
+      <div class="sub">Shared services · identity · deploy · observability</div>
+    </div>
+  </section>
+
+  <div class="connector"><span class="caption">Runs Vertically Through Org</span><span class="line"></span><span class="arrow"></span></div>
+
+  <!-- LAYER 5 — AI Agent Layer -->
+  <section class="layer agents-wrap" aria-label="Layer 5 AI Agent Layer">
+    <div class="layer-tag"><span class="num">5</span><span class="name">AI Agent Layer</span><span class="desc">· Nervous System — runs vertically through org</span></div>
+    <div class="agents">
+      <div class="box agent">
+        <div class="h"><span class="icon" aria-hidden="true">K</span> Keifer</div>
+        <div class="role">Build & Maintain AI Capability</div>
+        <div class="desc">Owns model integration, agent runtime, tool surfaces. Ships the AI itself.</div>
+      </div>
+      <div class="box agent">
+        <div class="h"><span class="icon" aria-hidden="true">I</span> Isaac</div>
+        <div class="role">Operational Layer · Reports Through Eric</div>
+        <div class="desc">Runs day-to-day agent operations, jobs, monitoring, incident response.</div>
+      </div>
+      <div class="box agent">
+        <div class="h"><span class="icon" aria-hidden="true">G</span> Gho5t</div>
+        <div class="role">CEO Advisor</div>
+        <div class="desc">Strategic reasoning partner to Han. Reads across the org.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="connector"><span class="caption">Compute · Models</span><span class="line"></span><span class="arrow"></span></div>
+
+  <!-- LAYER 6 — Cloud + Model -->
+  <section class="layer" aria-label="Layer 6 Cloud and Model Infrastructure">
+    <div class="layer-tag"><span class="num">6</span><span class="name">Cloud & Model Substrate</span><span class="desc">· Physical + Reasoning</span></div>
+    <div class="l6">
+      <div class="box">
+        <div class="h">Cloud Infrastructure</div>
+        <div class="sub">Production compute footprint · EU + SEA only</div>
+        <div class="region-grid">
+          <div class="region"><div class="code">D1</div><div class="loc">Amsterdam</div></div>
+          <div class="region"><div class="code">D2</div><div class="loc">Amsterdam</div></div>
+          <div class="region"><div class="code">D4</div><div class="loc">Amsterdam</div></div>
+          <div class="region"><div class="code">AWS</div><div class="loc">SEA · EC2</div></div>
+        </div>
+        <div class="no-us">⛔ No US Region</div>
+      </div>
+      <div class="box">
+        <div class="h">Model Layer</div>
+        <div class="sub">Reasoning routed by task class</div>
+        <div class="model-rows">
+          <div class="model-row">
+            <div class="l">Frontier Models</div><div class="arrow">→</div><div class="r">Complex reasoning · high-stakes decisions</div>
+          </div>
+          <div class="model-row">
+            <div class="l">Cheap / Open Models</div><div class="arrow">→</div><div class="r">Digest · extract · classify at volume</div>
+          </div>
+        </div>
+        <div class="model-warn">⚠️ Routing Logic Not Documented</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CRITICAL BOTTOM BAND -->
+  <section class="critical" role="alert" aria-label="Critical Gap">
+    <div class="siren" aria-hidden="true">🚨</div>
+    <div class="body">
+      <div class="title">Critical Gap · Singapore Data Residency</div>
+      <div class="msg">Production data lives in <em>Amsterdam</em>. Regulated SG clients require <em>SG-region</em> hosting. This is a <em>regulatory wall, not a preference</em>.</div>
+    </div>
+    <div class="tag">Blocker · Regulated Segment</div>
+  </section>
+
+  <footer class="legend" aria-label="Legend">
+    <div class="keys">
+      <div class="k"><span class="swatch gold"></span> Leadership / Owned</div>
+      <div class="k"><span class="swatch navy"></span> Pillar / Component</div>
+      <div class="k"><span class="swatch dashed"></span> Unowned / Gap</div>
+      <div class="k"><span class="swatch red"></span> Critical Risk</div>
+    </div>
+    <div>Arabala · 2026 · v1 Architecture Snapshot</div>
+  </footer>
+
+</main>
+</body>
+</html>
